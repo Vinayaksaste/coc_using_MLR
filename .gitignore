@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual env
+venv/
+env/
+
+# OS
+.DS_Store
+
+# IDE
+.vscode/
+
+# Model files (optional – see note below)
+# Uncomment if you don't want to push models
+# model/*.pkl

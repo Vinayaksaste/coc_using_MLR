@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>War Stars Predictor | Clash of Clans</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='coc_style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+
+        <h1>🏰 War Stars Predictor</h1>
+        <p class="subtitle">ML-based Clash of Clans War Analytics</p>
+
+        <form method="POST">
+
+            <!-- ATTACK SETUP -->
+            <h3 class="section-title">⚔️ Attack Setup</h3>
+
+            <label>Attacker Town Hall</label>
+            <select name="attacker_th" id="attacker_th" required>
+                <option value="">Select TH</option>
+                {% for th in range(9,16) %}
+                    <option value="{{ th }}"
+                        {% if form_data.attacker_th == th %}selected{% endif %}>
+                        {{ th }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label>Defender Town Hall</label>
+            <input type="number" name="defender_th" min="9" max="15"
+                   value="{{ form_data.defender_th or '' }}" required>
+
+            <!-- HERO & ARMY -->
+            <h3 class="section-title">🦸 Heroes & Army</h3>
+
+            <label>Total Hero Levels</label>
+            <input type="range" id="hero_total" name="hero_total" disabled
+                   value="{{ form_data.hero_total or '' }}">
+            <span id="hero_value">{{ form_data.hero_total or '' }}</span>
+
+            <label>Army Strength</label>
+            <input type="range" id="army_strength" name="army_strength" disabled
+                   value="{{ form_data.army_strength or '' }}">
+            <span id="army_value">{{ form_data.army_strength or '' }}</span>
+
+            <label>Spell Capacity</label>
+            <input type="range" id="spell_capacity" name="spell_capacity" disabled
+                   value="{{ form_data.spell_capacity or '' }}">
+            <span id="spell_value">{{ form_data.spell_capacity or '' }}</span>
+
+            <!-- PERFORMANCE -->
+            <h3 class="section-title">💥 Attack Performance</h3>
+
+            <label>Destruction %</label>
+            <input type="range" id="destruction_pct" name="destruction_pct"
+                   min="0" max="100"
+                   value="{{ form_data.destruction_pct or 70 }}">
+            <span id="destruction_value">
+                {{ form_data.destruction_pct or 70 }}%
+            </span>
+
+            <label>Attack Time (seconds)</label>
+            <input type="number" name="attack_time_sec" min="60" max="240"
+                   value="{{ form_data.attack_time_sec or '' }}" required>
+
+            <button type="submit">Predict War Stars ⭐</button>
+        </form>
+
+        {% if prediction is not none %}
+            <div class="result">
+                <p>Predicted War Stars</p>
+                <div class="stars">
+                    {% for i in range(prediction) %}
+                        ⭐
+                    {% endfor %}
+                </div>
+                <span>{{ prediction }} / 3</span>
+            </div>
+        {% endif %}
+
+    </div>
+
+    <p class="footer">ML-Powered Clash of Clans Analytics</p>
+</div>
+
+<script>
+/* ===============================
+   Town Hall Rules
+================================ */
+const rules = {
+    9:{hero:60,spell:9,army:6},
+    10:{hero:80,spell:10,army:7},
+    11:{hero:110,spell:11,army:8},
+    12:{hero:140,spell:11,army:9},
+    13:{hero:180,spell:12,army:10},
+    14:{hero:200,spell:12,army:10},
+    15:{hero:220,spell:12,army:10}
+};
+
+const th = document.getElementById("attacker_th");
+const hero = document.getElementById("hero_total");
+const spell = document.getElementById("spell_capacity");
+const army = document.getElementById("army_strength");
+
+const hv = document.getElementById("hero_value");
+const sv = document.getElementById("spell_value");
+const av = document.getElementById("army_value");
+
+const destruction = document.getElementById("destruction_pct");
+const destructionVal = document.getElementById("destruction_value");
+
+/* ===============================
+   Apply TH Rules
+================================ */
+function applyRules() {
+    const r = rules[th.value];
+    if (!r) return;
+
+    hero.disabled = spell.disabled = army.disabled = false;
+
+    hero.min = Math.floor(r.hero * 0.4);
+    hero.max = r.hero;
+    hero.value = hero.value || r.hero;
+
+    spell.min = Math.floor(r.spell * 0.6);
+    spell.max = r.spell;
+    spell.value = spell.value || r.spell;
+
+    army.min = Math.floor(r.army * 0.6);
+    army.max = r.army;
+    army.value = army.value || r.army;
+
+    hv.innerText = hero.value;
+    sv.innerText = spell.value;
+    av.innerText = army.value;
+}
+
+th.addEventListener("change", applyRules);
+
+/* ===============================
+   Live Slider Values
+================================ */
+[hero, spell, army].forEach(el => {
+    el.addEventListener("input", () => {
+        hv.innerText = hero.value;
+        sv.innerText = spell.value;
+        av.innerText = army.value;
+    });
+});
+
+destruction.addEventListener("input", () => {
+    destructionVal.innerText = destruction.value + "%";
+});
+
+/* ===============================
+   Re-apply rules after POST
+================================ */
+window.onload = () => {
+    if (th.value) {
+        applyRules();
+        destructionVal.innerText = destruction.value + "%";
+    }
+};
+</script>
+
+</body>
+</html>
